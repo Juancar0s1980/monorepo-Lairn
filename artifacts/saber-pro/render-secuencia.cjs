@@ -1,0 +1,46 @@
+const fs=require('fs'),p=require('path');
+const sharp=require('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1111-570-0_26.1111.570.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/sharp');
+const C={b:'#2E6DA4',r:'#B42318',g:'#2E7D32',s:'#475569'};
+const text=(x,y,s,z=24,c='#1E293B',w=400,mono=false,a='middle')=>`<text x="${x}" y="${y}" font-family="${mono?'Consolas, monospace':'Arial, sans-serif'}" font-size="${z}" fill="${c}" font-weight="${w}" text-anchor="${a}">${s}</text>`;
+const rect=(x,y,w,h,fill,stroke)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+const x={E:180,F:850,A:2090,D:3020};
+const msg=(from,to,y,label,{ret=false,k='b',mono=false,labelX=null,size=24}={})=>`<path d="M${x[from]} ${y}H${x[to]}" stroke="${C[k]}" stroke-width="2.5" ${ret?'stroke-dasharray="9 6"':''} fill="none" marker-end="url(#${k})"/>`+text(labelX??(x[from]+x[to])/2,y-12,label,size,C[k],500,mono);
+const self=(y,label)=>`<path d="M2100 ${y}H2180V${y+27}H2100" fill="none" stroke="${C.b}" stroke-width="2.5" marker-end="url(#b)"/>`+text(2220,y+15,label,24,'#334155',400,false,'start');
+const activation=(y,h)=>rect(2080,y,20,h,'#DBEAFE',C.b);
+let s=`<svg xmlns="http://www.w3.org/2000/svg" width="16in" height="9in" viewBox="0 0 3200 1800" role="img" aria-labelledby="title desc"><title id="title">Secuencia de presentación y desbloqueo remoto</title><desc id="desc">Secuencia UML con cuatro participantes: Estudiante, Frontend (React), API web (Django), Docente. Tres alternativas de desbloqueo remoto.</desc><defs>`;
+for(const[k,c]of Object.entries(C))s+=`<marker id="${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${c}"/></marker>`;
+s+='</defs><rect width="3200" height="1800" fill="white"/>';
+s+=text(55,65,'Secuencia de presentación y desbloqueo remoto',43,'#0F172A',700,false,'start');
+for(const [key,name,w]of [['E','Estudiante',280],['F','Frontend (React)',420],['A','API web (Django)',450],['D','Docente',280]]){
+s+=rect(x[key]-w/2,110,w,70,'#EFF6FF',C.b)+text(x[key],154,name,31,C.b,700)+`<path d="M${x[key]} 180V1695" stroke="#94A3B8" stroke-width="2" stroke-dasharray="9 8"/>`;
+s+=rect(x[key]-w/2,1695,w,65,'#EFF6FF',C.b)+text(x[key],1738,name,28,C.b,600);}
+s+=rect(45,205,975,58,'#FFFBEB','#B7791F')+text(530,244,'JWT: access 5 min, refresh 24 h',26,'#78350F');
+s+=rect(1130,205,1305,58,'#FFFBEB','#B7791F')+text(1780,244,'la respuesta correcta nunca se envía al cliente',26,'#78350F');
+s+=activation(350,135)+activation(595,80)+activation(790,100)+activation(955,35)+activation(1110,35)+activation(1195,35)+activation(1280,35)+activation(1575,65);
+s+=msg('E','F',305,'inicia simulacro');
+s+=msg('F','A',365,'POST /api/saber-pro/estudiante/simulacros/{id}/presentaciones/ · Bearer token',{mono:true,size:22});
+s+=self(412,'crea presentación · congela preguntas · calcula expira_en');
+s+=msg('A','F',485,'201 · presentación + preguntas (sin respuesta_correcta)',{ret:true});
+s+=msg('E','F',545,'responde bloque 1');
+s+=msg('F','A',605,'POST /api/saber-pro/estudiante/presentaciones/{id}/responder/',{mono:true,size:23});
+s+=self(650,'valida bloque · guarda respuesta única · califica');
+s+=msg('E','F',735,'evento de seguridad (cambio de pestaña/salida)',{size:23,labelX:560});
+s+=msg('F','A',800,'POST .../presentaciones/{id}/solicitar-desbloqueo/',{mono:true,size:24});
+s+=self(850,'crea solicitud · una pendiente por presentación');
+s+=msg('D','A',965,'GET /api/saber-pro/docente/solicitudes-desbloqueo/',{mono:true,size:23});
+s+=rect(2140,890,1005,40,'#FFFBEB','#B7791F')+text(2640,918,'el bloqueo y la anulación son decisión del docente',23,'#78350F');
+// Fragmento combinado UML: tres operandos mutuamente excluyentes.
+s+=rect(2010,1010,1140,355,'none','#64748B')+rect(2010,1010,85,42,'#E2E8F0','#64748B')+text(2052,1040,'alt',26,'#334155',700);
+s+=rect(2012,1054,1136,100,'#F0FDF4','#CBD5E1')+rect(2012,1155,1136,90,'#FEF2F2','#CBD5E1')+rect(2012,1246,1136,117,'#FEF2F2','#CBD5E1');
+s+=text(2130,1082,'[aprobación]',24,C.g,600,false,'start')+text(2130,1180,'[rechazo]',24,C.r,600,false,'start')+text(2130,1273,'[rechazo y anulación]',24,C.r,600,false,'start');
+s+=activation(1110,28)+activation(1205,28)+activation(1300,28);
+s+=msg('D','A',1130,'POST .../{id}/aprobar/',{mono:true,k:'g',size:25});
+s+=msg('D','A',1223,'POST .../{id}/rechazar/',{mono:true,k:'r',size:25});
+s+=msg('D','A',1320,'POST .../{id}/rechazar-anular/',{mono:true,k:'r',size:25});
+s+=msg('A','F',1430,'estado actualizado (polling/notificación)',{ret:true});
+s+=msg('E','F',1500,'continúa o finaliza');
+s+=msg('F','A',1585,'POST .../presentaciones/{id}/finalizar/',{mono:true,size:25});
+s+=msg('A','F',1640,'resultado · percentil',{ret:true,k:'g'});
+s+='</svg>';
+fs.writeFileSync(p.join(__dirname,'secuencia-desbloqueo.svg'),s);
+sharp(Buffer.from(s),{density:300}).resize(4800,2700).withMetadata({density:300}).png().toFile(p.join(__dirname,'secuencia-desbloqueo.png')).then(()=>sharp(p.join(__dirname,'secuencia-desbloqueo.png')).resize(1800).toFile(p.join(__dirname,'secuencia-desbloqueo-preview.png'))).then(()=>console.log('4 participantes · 16:9 · 4800 × 2700 · 300 dpi'));

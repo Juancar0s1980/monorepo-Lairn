@@ -1,0 +1,36 @@
+stateDiagram-v2
+  direction LR
+  state "en_progreso" as Progreso
+  state "bloqueada" as Bloqueada
+  state "finalizada" as Finalizada
+  state "finalizada + anulada" as Anulada
+
+  [*] --> Progreso: Inicio del intento · crea presentación · congela preguntas · calcula expira_en
+  Progreso --> Finalizada: finaliza manual
+  Progreso --> Finalizada: tiempo_agotado
+  Progreso --> Finalizada: fecha_limite
+  Progreso --> Finalizada: completada (entrega normal)
+  Progreso --> Bloqueada: evento de seguridad / salida
+  Bloqueada --> Progreso: docente aprueba desbloqueo
+  Bloqueada --> Finalizada: docente rechaza · motivo rechazado
+  Bloqueada --> Anulada: docente rechaza y anula · motivo anulado
+  Progreso --> Finalizada: vencimiento evaluado de forma perezosa en cada operación
+  Bloqueada --> Finalizada: vencimiento evaluado de forma perezosa en cada operación
+
+  note right of Anulada
+    nota 0 · sin nuevos intentos
+    Un intento anulado vale 0 y bloquea nuevos intentos del mismo simulacro para ese estudiante.
+  end note
+  note bottom of Finalizada
+    Motivos de finalización:
+    completada, manual, tiempo_agotado, fecha_limite, salida, rechazado, anulado
+  end note
+
+  classDef progreso fill:#EFF6FF,stroke:#2E6DA4,color:#2E6DA4,stroke-width:3px
+  classDef bloqueo fill:#FEF2F2,stroke:#B42318,color:#B42318,stroke-width:3px
+  classDef final fill:#F3F4F6,stroke:#6B7280,color:#6B7280,stroke-width:3px
+  classDef anulada fill:#FEF2F2,stroke:#7F1D1D,color:#7F1D1D,stroke-width:6px
+  class Progreso progreso
+  class Bloqueada bloqueo
+  class Finalizada final
+  class Anulada anulada

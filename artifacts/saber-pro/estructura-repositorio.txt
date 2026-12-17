@@ -1,0 +1,30 @@
+monorepo-Lairn/
+├── backend_lairn/ — "Django 6 + DRF"
+│   ├── apps/saber_pro/ — "Módulo documentado"
+│   │   ├── models/ — "14 modelos de dominio"
+│   │   ├── serializers/ — "contratos de entrada/salida"
+│   │   ├── views/ — "una vista APIView por acción: vista_<accion>.py"
+│   │   ├── urls/ — "docente.py · estudiante.py · institucional.py"
+│   │   ├── services/ — "catalogo_saber_pro.py · simulacros.py ·
+│   │   │               presentaciones.py · comparaciones.py ·
+│   │   │               analitica.py · exportar_analitica.py ·
+│   │   │               agente_saber_pro.py · agente_analitica.py ·
+│   │   │               desbloqueos.py · codigos.py · inscripciones.py"
+│   │   ├── migrations/ — "0001 a 0013+"
+│   │   └── management/commands/seed_saber_pro.py
+│   ├── core/permissions/ — "EsDocente · EsEstudiante · EsLectorAnalitica"
+│   ├── backend_lairn/ — "settings.py · urls.py"
+│   ├── docs/ — "documentación técnica"
+│   └── requirements.txt
+├── Lairn_Frontend/ — "React 19 + Vite 8 + TypeScript 6"
+│   ├── src/pages/saber-pro/ — "10 páginas + componentes/"
+│   ├── src/hooks/use-*-saber-pro.ts
+│   ├── src/services/ — "cliente Axios"
+│   ├── src/app/enrutador.tsx — "rutas lazy + RutaProtegida por rol"
+│   ├── nginx.conf — "proxy /api/ y /media/"
+│   └── package.json
+├── microservicio_ml/ — "NO participa en Saber Pro"
+├── microservicio_ejecutor/ — "NO participa en Saber Pro"
+├── docker-compose.yml
+├── AGENTS.md
+└── README.md

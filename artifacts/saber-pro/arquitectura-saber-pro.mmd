@@ -1,0 +1,48 @@
+flowchart LR
+  subgraph F["Frontend"]
+    direction LR
+    N["Navegador<br/>React 19 + Vite 8 + TypeScript 6"]
+    X["nginx 1.27<br/>frontend:80 · sirve SPA y proxy"]
+  end
+  subgraph B["Backend"]
+    D["Django 6 + DRF<br/>web:8000 · apps/saber_pro"]
+  end
+  subgraph A["Datos"]
+    P[("PostgreSQL 16<br/>db:5432")]
+  end
+  subgraph E["Servicio externo"]
+    I["Proveedor de IA<br/>OpenAI · xAI Grok · Groq (AI_PROVIDER)"]
+  end
+  N -->|"🔒 JWT Bearer · access 5 min · refresh 24 h"| X
+  X -->|"proxy_pass http://web:8000/api/"| D
+  D --> P
+  D -->|"solo generación y análisis"| I
+  D -->|"respuesta JSON"| X
+  subgraph O["Fuera del alcance"]
+    direction LR
+    M["× ml (FastAPI :8001) — NO participa en Saber Pro"]
+    J["× ejecutor (:8003, sin puerto) — NO participa en Saber Pro"]
+  end
+  subgraph L["Leyenda"]
+    LF["frontend"]
+    LB["backend"]
+    LP["base de datos"]
+    LE["servicio externo"]
+    LO["fuera del alcance"]
+  end
+  classDef frontend fill:#EFF6FF,stroke:#2563EB,color:#182230
+  classDef backend fill:#F0FDFA,stroke:#0F766E,color:#182230
+  classDef datos fill:#F5F3FF,stroke:#7C3AED,color:#182230
+  classDef externo fill:#FFFBEB,stroke:#B45309,color:#182230
+  classDef excluido fill:#FAFAFA,stroke:#BDBDBD,color:#737373
+  class N,X,LF frontend
+  class D,LB backend
+  class P,LP datos
+  class I,LE externo
+  class M,J,LO excluido
+  style F fill:#EFF6FF,stroke:#2563EB
+  style B fill:#F0FDFA,stroke:#0F766E
+  style A fill:#F5F3FF,stroke:#7C3AED
+  style E fill:#FFFBEB,stroke:#B45309
+  style O fill:#F5F5F5,stroke:#A3A3A3,stroke-dasharray:8 8
+  style L fill:#FFFFFF,stroke:#FFFFFF

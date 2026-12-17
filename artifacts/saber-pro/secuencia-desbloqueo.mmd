@@ -1,0 +1,44 @@
+sequenceDiagram
+  participant E as Estudiante
+  participant F as Frontend (React)
+  participant A as API web (Django)
+  participant D as Docente
+  Note over E,F: JWT: access 5 min, refresh 24 h
+  Note over F,A: la respuesta correcta nunca se envía al cliente
+  E->>F: inicia simulacro
+  F->>A: POST /api/saber-pro/estudiante/simulacros/{id}/presentaciones/ · Bearer token
+  activate A
+  A->>A: crea presentación · congela preguntas · calcula expira_en
+  A-->>F: 201 · presentación + preguntas (sin respuesta_correcta)
+  deactivate A
+  E->>F: responde bloque 1
+  F->>A: POST /api/saber-pro/estudiante/presentaciones/{id}/responder/
+  activate A
+  A->>A: valida bloque · guarda respuesta única · califica
+  deactivate A
+  E->>F: evento de seguridad (cambio de pestaña/salida)
+  F->>A: POST .../presentaciones/{id}/solicitar-desbloqueo/
+  activate A
+  A->>A: crea solicitud · una pendiente por presentación
+  deactivate A
+  D->>A: GET /api/saber-pro/docente/solicitudes-desbloqueo/
+  Note over A,D: el bloqueo y la anulación son decisión del docente
+  alt aprobación
+    D->>A: POST .../{id}/aprobar/
+    activate A
+    deactivate A
+  else rechazo
+    D->>A: POST .../{id}/rechazar/
+    activate A
+    deactivate A
+  else rechazo y anulación
+    D->>A: POST .../{id}/rechazar-anular/
+    activate A
+    deactivate A
+  end
+  A-->>F: estado actualizado (polling/notificación)
+  E->>F: continúa o finaliza
+  F->>A: POST .../presentaciones/{id}/finalizar/
+  activate A
+  A-->>F: resultado · percentil
+  deactivate A

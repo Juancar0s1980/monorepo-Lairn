@@ -1,0 +1,32 @@
+stateDiagram-v2
+  direction LR
+  state "Pendiente" as Pendiente
+  state "Aprobado" as Aprobado
+  state "En uso en simulacro" as EnUso
+  state "Descartado / eliminado" as Descartado
+
+  [*] --> Pendiente: Generación con IA · estado inicial · aprobado_en = null
+  Pendiente --> Pendiente: editar
+  Pendiente --> Aprobado: docente aprueba · PATCH .../contenido/{id}/aprobar/
+  Pendiente --> Descartado: docente descarta o elimina
+  Aprobado --> EnUso: incluido en simulacro
+  EnUso --> EnUso: ✕ intento de borrado bloqueado · PROTECT: no se puede eliminar
+  Descartado --> [*]
+
+  note right of EnUso
+    protegido (PROTECT)
+    Condición de uso: conserva estado Aprobado.
+  end note
+  note bottom of Aprobado
+    Solo el contenido en estado Aprobado se usa para ensamblar simulacros. El contenido pendiente no participa.
+    Solo Pendiente admite edición y eliminación.
+  end note
+
+  classDef pendiente fill:#FFFBEB,stroke:#B7791F,color:#B7791F,stroke-width:2px
+  classDef aprobado fill:#F0FDF4,stroke:#2E7D32,color:#2E7D32,stroke-width:2px
+  classDef protegido fill:#E8F5E9,stroke:#14532D,color:#14532D,stroke-width:5px
+  classDef terminal fill:#F3F4F6,stroke:#6B7280,color:#6B7280,stroke-width:2px
+  class Pendiente pendiente
+  class Aprobado aprobado
+  class EnUso protegido
+  class Descartado terminal

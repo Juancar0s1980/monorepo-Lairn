@@ -1,0 +1,170 @@
+@startuml
+left to right direction
+hide methods
+hide circle
+skinparam shadowing false
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #64748B
+skinparam packageBackgroundColor #EFF6FF
+skinparam ArrowColor #1D4ED8
+package "Catálogo académico" {
+  class areas_saber_pro <<table>> {
+    id {PK}
+    nombre (unique)
+    descripcion
+    orden
+  }
+  class competencias_saber_pro <<table>> {
+    id {PK}
+    area_id {FK}
+    nombre
+    orden
+  }
+  class afirmaciones_saber_pro <<table>> {
+    id {PK}
+    competencia_id {FK}
+    nombre
+    orden
+  }
+  class evidencias_saber_pro <<table>> {
+    id {PK}
+    afirmacion_id {FK}
+    nombre
+    orden
+  }
+}
+package "Cursos e inscripciones" {
+  class cursos_saber_pro <<table>> {
+    id {PK}
+    area_id {FK}
+    docente_id {FK}
+    nombre
+    codigo (unique, 8)
+    activo
+  }
+  class inscripciones_curso_saber_pro <<table>> {
+    id {PK}
+    estudiante_id {FK}
+    curso_id {FK}
+    fecha
+  }
+  note bottom of inscripciones_curso_saber_pro : unique(estudiante_id, curso_id)
+}
+package "Banco de contenido" {
+  class contenidos_banco_saber_pro <<table>> {
+    id {PK}
+    area_id {FK}
+    docente_id {FK}
+    competencia_id {FK, nullable}
+    afirmacion_id {FK, nullable}
+    evidencia_id {FK, nullable}
+    tipo
+    estado
+    parte
+    enunciado
+  }
+}
+package "Configuración de simulacro" {
+  class simulacros_saber_pro <<table>> {
+    id {PK}
+    curso_id {FK}
+    titulo
+    num_preguntas
+    tiempo_limite_minutos
+    intentos_maximos
+  }
+  class distribuciones_simulacro_saber_pro <<table>> {
+    id {PK}
+    simulacro_id {FK}
+    competencia_id {FK, nullable}
+    afirmacion_id {FK, nullable}
+    parte (nulo)
+    cantidad
+  }
+  class simulacro_preguntas_saber_pro <<table>> {
+    id {PK}
+    simulacro_id {FK}
+    contenido_id {FK}
+    orden
+  }
+  note bottom of simulacro_preguntas_saber_pro : unique(simulacro_id, contenido_id)
+}
+package "Presentación y desbloqueo" {
+  class presentaciones_simulacro_saber_pro <<table>> {
+    id {PK}
+    simulacro_id {FK}
+    estudiante_id {FK}
+    intento
+    estado
+    bloqueada
+    expira_en
+  }
+  note bottom of presentaciones_simulacro_saber_pro : unique(simulacro_id, estudiante_id, intento)
+  class presentacion_preguntas_saber_pro <<table>> {
+    id {PK}
+    presentacion_id {FK}
+    contenido_id {FK}
+    orden
+    datos (JSON)
+  }
+  note bottom of presentacion_preguntas_saber_pro : unique(presentacion_id, orden)
+  note bottom of presentacion_preguntas_saber_pro : unique(presentacion_id, contenido_id)
+  class respuestas_presentacion_saber_pro <<table>> {
+    id {PK}
+    presentacion_id {FK}
+    pregunta_id {FK, unique}
+    respuesta (JSON)
+    correctas
+    total_items
+    es_evaluable
+  }
+  note bottom of respuestas_presentacion_saber_pro : pregunta_id: OneToOne
+  note bottom of respuestas_presentacion_saber_pro : respuesta única, no se reescribe
+  class solicitudes_desbloqueo_saber_pro <<table>> {
+    id {PK}
+    presentacion_id {FK}
+    atendida_por_id {FK, nullable}
+    motivo
+    estado
+    creada_en
+    atendida_en
+  }
+  note bottom of solicitudes_desbloqueo_saber_pro : solo una pendiente por presentación
+}
+package "Fuera del módulo" {
+  class users <<external>> #F1F5F9 {
+    id {PK}
+    rol
+  }
+}
+competencias_saber_pro "0..*" -- "1" areas_saber_pro : area_id
+afirmaciones_saber_pro "0..*" -- "1" competencias_saber_pro : competencia_id
+evidencias_saber_pro "0..*" -- "1" afirmaciones_saber_pro : afirmacion_id
+cursos_saber_pro "0..*" -- "1" areas_saber_pro : area_id
+cursos_saber_pro "0..*" -- "1" users : docente_id
+inscripciones_curso_saber_pro "0..*" -- "1" users : estudiante_id
+inscripciones_curso_saber_pro "0..*" -- "1" cursos_saber_pro : curso_id
+contenidos_banco_saber_pro "0..*" -- "1" areas_saber_pro : area_id
+contenidos_banco_saber_pro "0..*" -- "1" users : docente_id
+contenidos_banco_saber_pro "0..*" -- "0..1" competencias_saber_pro : competencia_id
+contenidos_banco_saber_pro "0..*" -- "0..1" afirmaciones_saber_pro : afirmacion_id
+contenidos_banco_saber_pro "0..*" -- "0..1" evidencias_saber_pro : evidencia_id
+simulacros_saber_pro "0..*" -- "1" cursos_saber_pro : curso_id
+distribuciones_simulacro_saber_pro "0..*" -- "1" simulacros_saber_pro : simulacro_id
+distribuciones_simulacro_saber_pro "0..*" -- "0..1" competencias_saber_pro : competencia_id
+distribuciones_simulacro_saber_pro "0..*" -- "0..1" afirmaciones_saber_pro : afirmacion_id
+simulacro_preguntas_saber_pro "0..*" -- "1" simulacros_saber_pro : simulacro_id
+simulacro_preguntas_saber_pro "0..*" -- "1" contenidos_banco_saber_pro : contenido_id
+presentaciones_simulacro_saber_pro "0..*" -- "1" simulacros_saber_pro : simulacro_id
+presentaciones_simulacro_saber_pro "0..*" -- "1" users : estudiante_id
+presentacion_preguntas_saber_pro "0..*" -- "1" presentaciones_simulacro_saber_pro : presentacion_id
+presentacion_preguntas_saber_pro "0..*" -- "1" contenidos_banco_saber_pro : contenido_id
+respuestas_presentacion_saber_pro "0..*" -- "1" presentaciones_simulacro_saber_pro : presentacion_id
+respuestas_presentacion_saber_pro "0..1" -- "1" presentacion_preguntas_saber_pro : pregunta_id
+solicitudes_desbloqueo_saber_pro "0..*" -- "1" presentaciones_simulacro_saber_pro : presentacion_id
+solicitudes_desbloqueo_saber_pro "0..*" -- "0..1" users : atendida_por_id
+note "N:M estudiante–curso resuelta por inscripciones.
+Respuesta única, no se reescribe.
+Solo una solicitud pendiente por presentación.
+{unique(presentacion_id) si estado = pendiente}" as REGLAS
+@enduml

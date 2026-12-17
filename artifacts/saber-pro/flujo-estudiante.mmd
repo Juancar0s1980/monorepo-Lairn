@@ -1,0 +1,36 @@
+flowchart TB
+  A["Unirse a un curso<br/>código de 8 caracteres · POST /api/saber-pro/estudiante/unirse/"]
+  B{"¿Código válido, curso activo y no inscrito?"}
+  E["error y reintento"]
+  C["Panel del estudiante<br/>GET /estudiante/cursos/"]
+  D["Simulacros disponibles<br/>GET /estudiante/simulacros/ · intentos restantes"]
+  I["Iniciar intento<br/>POST /estudiante/simulacros/{id}/presentaciones/<br/>congela preguntas · activa cronómetro · expira_en"]
+  R["Responder bloque a bloque<br/>POST .../presentaciones/{id}/responder/<br/>sin retroceder · una respuesta por bloque"]
+  S{"¿Evento de seguridad?"}
+  F["Finalizar<br/>manual o automático por tiempo_agotado / fecha_limite<br/>POST .../finalizar/"]
+  O["Resultado y percentil<br/>GET /estudiante/desempeno/<br/>sin ver datos de terceros"]
+  BL["bloqueada"]
+  U["Solicitar desbloqueo<br/>POST .../presentaciones/{id}/solicitar-desbloqueo/"]
+  W["Esperar decisión del docente"]
+  OK["aprobado: continuar"]
+  NO["rechazado: finalizada"]
+  AN["rechazado + anulado: nota 0"]
+  A --> B
+  B -->|No| E -->|reintento| A
+  B -->|Sí| C --> D --> I --> R --> S
+  S -->|No| F --> O
+  S -->|Sí| BL --> U --> W
+  W --> OK -->|continuar presentación| R
+  W --> NO --> O
+  W --> AN --> O
+  N["El estudiante nunca ve la respuesta correcta ni los datos de otros estudiantes."]
+  classDef paso fill:#EFF6FF,stroke:#2E6DA4,color:#1E3A5F
+  classDef decision fill:#FFFBEB,stroke:#B7791F,color:#92400E
+  classDef error fill:#FEF2F2,stroke:#B42318,color:#991B1B
+  classDef exito fill:#F0FDF4,stroke:#2E7D32,color:#166534
+  classDef nota fill:#FFFBEB,stroke:#B7791F,color:#78350F
+  class A,C,D,I,R,U,W paso
+  class B,S decision
+  class E,BL,NO,AN error
+  class F,O,OK exito
+  class N nota

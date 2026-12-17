@@ -1,0 +1,61 @@
+flowchart LR
+  subgraph C["Cliente"]
+    N["Navegador<br/>GET /api/saber-pro/docente/cursos/ · Authorization: Bearer &lt;access_token&gt;"]
+    R["POST /api/usuarios/token/actualizar/<br/>refresh 24 h"]
+    T{"¿Refresco válido y<br/>reintento no usado?"}
+    U["reintento único"]
+    L["limpiar tokens → /iniciar-sesion"]
+  end
+  subgraph P["Proxy"]
+    X["nginx (frontend:80)<br/>proxy_pass http://web:8000/api/"]
+  end
+  subgraph B["Backend · Django / DRF"]
+    D["Django URL resolver<br/>prefijo api/saber-pro/"]
+    J{"¿JWT válido?"}
+    A["Permiso por rol<br/>EsDocente | EsEstudiante | EsLectorAnalitica"]
+    K{"¿Rol autorizado?"}
+    V["Vista APIView<br/>vista_&lt;accion&gt;.py"]
+    S["Serializer<br/>validación de forma y reglas"]
+    Q{"¿Datos válidos?"}
+    G["Servicio de dominio<br/>apps/saber_pro/services"]
+    E{"¿Recurso existe?"}
+    IOK{"¿Estructura IA válida<br/>tras reintento?"}
+    OK["Respuesta JSON · 200"]
+    E401["401 No autenticado"]
+    E403["403 Sin permiso de rol"]
+    E400["400 Error de validación por campo"]
+    E404["404 Recurso inexistente"]
+    E502["502 IA devolvió estructura inválida tras reintento (no persiste)"]
+  end
+  subgraph EXT["Datos y servicio externo"]
+    DB["PostgreSQL (db:5432)"]
+    IA["Proveedor de IA"]
+  end
+  N -->|petición| X -->|proxy| D --> J
+  J -->|sí| A --> K
+  J -->|no| E401 --> R --> T
+  T -->|sí| U -->|repetir petición original| N
+  T -->|no / falla| L
+  J -->|401 tras reintento único| L
+  K -->|sí| V --> S --> Q
+  K -->|no| E403
+  Q -->|no| E400
+  Q -->|sí| G --> E
+  E -->|no| E404
+  E -->|sí · ORM / psycopg2| DB
+  G -->|solo generación o análisis| IA --> IOK
+  IOK -->|no| E502
+  IOK -->|sí| OK
+  DB -->|resultado| OK
+  OK -->|respuesta JSON| X -->|200 al cliente| N
+  subgraph LEG["Leyenda de códigos HTTP"]
+    LG["200: éxito"]
+    LR["401: autenticación · 403: rol · 400: validación · 404: recurso · 502: IA"]
+    LA["Ámbar: refresco JWT y reintento único"]
+  end
+  classDef error fill:#FEF2F2,stroke:#DC2626,color:#991B1B
+  classDef retry fill:#FFFBEB,stroke:#D97706,color:#92400E
+  classDef ok fill:#F0FDF4,stroke:#16A34A,color:#166534
+  class E401,E403,E400,E404,E502,L,LR error
+  class R,T,U,LA retry
+  class OK,LG ok

@@ -1,0 +1,51 @@
+flowchart TB
+  subgraph DOC["Docente"]
+    subgraph C["Curso"]
+      A["Crear curso<br/>área + nombre + descripción → POST /api/saber-pro/docente/cursos/"]
+      B["Código de acceso<br/>8 caracteres · compartir o regenerar (POST .../regenerar-codigo/)"]
+    end
+    subgraph BAN["Banco de contenido"]
+      G["Generar contenido con IA<br/>POST .../cursos/{id}/contenido/generar/"]
+      E{"¿Área estructurada?"}
+      J["competencia → afirmación → evidencia"]
+      K["Inglés: parte 1–7<br/>o Comunicación Escrita: consigna"]
+      R["Revisar y editar contenido<br/>estado pendiente"]
+      P{"¿Aprueba?"}
+      OK["PATCH .../contenido/{id}/aprobar/ → aprobado"]
+      NO["descartar / no se usa en simulacros"]
+    end
+    subgraph SIM["Simulacro y resultados"]
+      S{"¿Banco aprobado suficiente?"}
+      ERR["400 banco insuficiente<br/>fin"]
+      CFG["Configurar simulacro<br/>título · num_preguntas · tiempo_limite_minutos · intentos_maximos · fecha_limite · distribución académica"]
+      AS["Asignar preguntas aprobadas<br/>reparto por pesos oficiales"]
+      RES["Resultados del simulacro<br/>revisar respuestas abiertas · calificación docente"]
+      AN["Analítica del curso<br/>filtros · exportar .xlsx"]
+      DES["Atender solicitudes de desbloqueo<br/>aprobar / rechazar / rechazar y anular"]
+    end
+  end
+  A -->|1| B
+  B -->|2| G
+  G -->|3| E
+  E -->|4 · Sí| J
+  E -->|4 · No| K
+  J -->|5| R
+  K -->|5| R
+  R -->|6| P
+  P -->|7 · Sí| OK
+  P -->|7 · No| NO
+  OK -->|8| S
+  S -->|9 · No| ERR
+  S -->|9 · Sí| CFG
+  CFG -->|10| AS
+  AS -->|11| RES
+  RES -->|12| AN
+  AS -.->|11a · rama lateral| DES
+  classDef paso fill:#EFF6FF,stroke:#2E6DA4,color:#1E3A5F
+  classDef decision fill:#FFFBEB,stroke:#B7791F,color:#92400E
+  classDef error fill:#FEF2F2,stroke:#B42318,color:#991B1B
+  classDef exito fill:#F0FDF4,stroke:#2E7D32,color:#166534
+  class A,B,G,J,K,R,CFG,AS,RES,AN,DES paso
+  class E,P,S decision
+  class ERR,NO error
+  class OK exito

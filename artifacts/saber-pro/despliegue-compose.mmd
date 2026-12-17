@@ -1,0 +1,35 @@
+flowchart LR
+  subgraph HOST["Host (Windows/Linux)"]
+    N["Navegador (host)"]
+    subgraph RED["Red interna de Docker Compose · DNS interno: db, web, ml y ejecutor"]
+      F["frontend<br/>build: ./Lairn_Frontend<br/>Node 22 · runtime nginx 1.27<br/>5173 → 80 · FRONTEND_PORT configurable<br/>ARG VITE_API_URL=/api<br/>restart: always"]
+      W["web<br/>build: ./backend_lairn<br/>8000 → 8000<br/>migrate + runserver 0.0.0.0:8000<br/>DB_HOST=db<br/>restart: always"]
+      D[("db<br/>postgres:16-alpine<br/>sin puerto publicado<br/>healthcheck: pg_isready<br/>restart: always")]
+      M["ml<br/>build: ./microservicio_ml<br/>8002 → 8001<br/>healthcheck: /health<br/>restart: always<br/>NO participa en Saber Pro"]
+      E["ejecutor<br/>build: ./microservicio_ejecutor<br/>sin puerto publicado<br/>healthcheck: 8003/health<br/>restart: always<br/>NO participa en Saber Pro"]
+    end
+    subgraph VOL["Volúmenes y bind mounts del host"]
+      V["postgres_data → /var/lib/postgresql/data"]
+      B["./backend_lairn → /app"]
+      S["/var/run/docker.sock → /var/run/docker.sock<br/>Único servicio con este montaje: ejecutor"]
+    end
+    N -->|"5173 → 80"| F
+    F -->|"nginx → web:8000"| W
+    W -->|"db:5432"| D
+    F -.->|"depende de web"| W
+    W -.->|"depende de db: service_healthy"| D
+    D --- V
+    W --- B
+    E --- S
+    NOTA["ml y ejecutor: conectados solo por la red interna;<br/>no son necesarios para Saber Pro.<br/>Sin ruta del módulo desde el navegador.<br/>ml conserva su publicación 8002 → 8001."]
+  end
+  classDef activo fill:#EFF6FF,stroke:#2563EB,color:#172554
+  classDef excluido fill:#F5F5F5,stroke:#A3A3A3,color:#7F1D1D
+  classDef volumen fill:#FFFBEB,stroke:#A16207,color:#422006
+  class N,F,W,D activo
+  class M,E,NOTA excluido
+  class V,B,S volumen
+  style RED fill:#F8FAFC,stroke:#64748B
+  style HOST fill:#FFFFFF,stroke:#334155
+  style VOL fill:#FFFBEB,stroke:#A16207,stroke-dasharray:6 6
+  linkStyle 0,1,2 stroke:#2563EB,stroke-width:3px

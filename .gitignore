@@ -1,5 +1,6 @@
 # Directorios y artefactos locales de tooling
-.opencode/
+.opencode/node_modules/
+.opencode/bun.lock
 .postman/
 postman/
 

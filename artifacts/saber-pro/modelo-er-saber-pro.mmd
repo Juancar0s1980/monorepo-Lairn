@@ -1,0 +1,180 @@
+erDiagram
+  direction LR
+
+  %% E01 · Catálogo académico
+  areas_saber_pro {
+    bigint id PK
+    string nombre UK "unique"
+    string descripcion
+    int orden
+  }
+
+  %% E02 · Catálogo académico
+  competencias_saber_pro {
+    bigint id PK
+    bigint area_id FK
+    string nombre
+    int orden
+  }
+
+  %% E03 · Catálogo académico
+  afirmaciones_saber_pro {
+    bigint id PK
+    bigint competencia_id FK
+    string nombre
+    int orden
+  }
+
+  %% E04 · Catálogo académico
+  evidencias_saber_pro {
+    bigint id PK
+    bigint afirmacion_id FK
+    string nombre
+    int orden
+  }
+
+  %% E05 · Cursos e inscripciones
+  cursos_saber_pro {
+    bigint id PK
+    bigint area_id FK
+    bigint docente_id FK
+    string nombre
+    string codigo UK "unique, 8"
+    boolean activo
+  }
+
+  %% E06 · Cursos e inscripciones
+  inscripciones_curso_saber_pro {
+    bigint id PK
+    bigint estudiante_id FK
+    bigint curso_id FK
+    datetime fecha
+  }
+  %% inscripciones_curso_saber_pro: unique(estudiante_id, curso_id)
+
+  %% E07 · Banco de contenido
+  contenidos_banco_saber_pro {
+    bigint id PK
+    bigint area_id FK
+    bigint docente_id FK
+    bigint competencia_id FK "nulo"
+    bigint afirmacion_id FK "nulo"
+    bigint evidencia_id FK "nulo"
+    string tipo
+    string estado
+    string parte
+    string enunciado
+  }
+
+  %% E08 · Configuración de simulacro
+  simulacros_saber_pro {
+    bigint id PK
+    bigint curso_id FK
+    string titulo
+    int num_preguntas
+    int tiempo_limite_minutos
+    int intentos_maximos
+  }
+
+  %% E09 · Configuración de simulacro
+  distribuciones_simulacro_saber_pro {
+    bigint id PK
+    bigint simulacro_id FK
+    bigint competencia_id FK "nulo"
+    bigint afirmacion_id FK "nulo"
+    string parte "nulo"
+    int cantidad
+  }
+
+  %% E10 · Configuración de simulacro
+  simulacro_preguntas_saber_pro {
+    bigint id PK
+    bigint simulacro_id FK
+    bigint contenido_id FK
+    int orden
+  }
+  %% simulacro_preguntas_saber_pro: unique(simulacro_id, contenido_id)
+
+  %% E11 · Presentación y desbloqueo
+  presentaciones_simulacro_saber_pro {
+    bigint id PK
+    bigint simulacro_id FK
+    bigint estudiante_id FK
+    int intento
+    string estado
+    boolean bloqueada
+    datetime expira_en
+  }
+  %% presentaciones_simulacro_saber_pro: unique(simulacro_id, estudiante_id, intento)
+
+  %% E12 · Presentación y desbloqueo
+  presentacion_preguntas_saber_pro {
+    bigint id PK
+    bigint presentacion_id FK
+    bigint contenido_id FK
+    int orden
+    json datos "JSON"
+  }
+  %% presentacion_preguntas_saber_pro: unique(presentacion_id, orden)
+  %% presentacion_preguntas_saber_pro: unique(presentacion_id, contenido_id)
+
+  %% E13 · Presentación y desbloqueo
+  respuestas_presentacion_saber_pro {
+    bigint id PK
+    bigint presentacion_id FK
+    bigint pregunta_id FK, UK "OneToOne; respuesta única"
+    json respuesta "JSON"
+    int correctas
+    int total_items
+    boolean es_evaluable
+  }
+  %% respuestas_presentacion_saber_pro: pregunta_id: OneToOne
+  %% respuestas_presentacion_saber_pro: respuesta única, no se reescribe
+
+  %% E14 · Presentación y desbloqueo
+  solicitudes_desbloqueo_saber_pro {
+    bigint id PK
+    bigint presentacion_id FK
+    bigint atendida_por_id FK "nulo"
+    string motivo
+    string estado
+    datetime creada_en
+    datetime atendida_en
+  }
+  %% solicitudes_desbloqueo_saber_pro: solo una pendiente por presentación
+
+  %% E15 · Entidad externa
+  users {
+    bigint id PK
+    string rol
+  }
+  areas_saber_pro ||--o{ competencias_saber_pro : "area_id"
+  competencias_saber_pro ||--o{ afirmaciones_saber_pro : "competencia_id"
+  afirmaciones_saber_pro ||--o{ evidencias_saber_pro : "afirmacion_id"
+  areas_saber_pro ||--o{ cursos_saber_pro : "area_id"
+  users ||--o{ cursos_saber_pro : "docente_id"
+  users ||--o{ inscripciones_curso_saber_pro : "estudiante_id"
+  cursos_saber_pro ||--o{ inscripciones_curso_saber_pro : "curso_id"
+  areas_saber_pro ||--o{ contenidos_banco_saber_pro : "area_id"
+  users ||--o{ contenidos_banco_saber_pro : "docente_id"
+  competencias_saber_pro |o--o{ contenidos_banco_saber_pro : "competencia_id"
+  afirmaciones_saber_pro |o--o{ contenidos_banco_saber_pro : "afirmacion_id"
+  evidencias_saber_pro |o--o{ contenidos_banco_saber_pro : "evidencia_id"
+  cursos_saber_pro ||--o{ simulacros_saber_pro : "curso_id"
+  simulacros_saber_pro ||--o{ distribuciones_simulacro_saber_pro : "simulacro_id"
+  competencias_saber_pro |o--o{ distribuciones_simulacro_saber_pro : "competencia_id"
+  afirmaciones_saber_pro |o--o{ distribuciones_simulacro_saber_pro : "afirmacion_id"
+  simulacros_saber_pro ||--o{ simulacro_preguntas_saber_pro : "simulacro_id"
+  contenidos_banco_saber_pro ||--o{ simulacro_preguntas_saber_pro : "contenido_id"
+  simulacros_saber_pro ||--o{ presentaciones_simulacro_saber_pro : "simulacro_id"
+  users ||--o{ presentaciones_simulacro_saber_pro : "estudiante_id"
+  presentaciones_simulacro_saber_pro ||--o{ presentacion_preguntas_saber_pro : "presentacion_id"
+  contenidos_banco_saber_pro ||--o{ presentacion_preguntas_saber_pro : "contenido_id"
+  presentaciones_simulacro_saber_pro ||--o{ respuestas_presentacion_saber_pro : "presentacion_id"
+  presentacion_preguntas_saber_pro ||--o| respuestas_presentacion_saber_pro : "pregunta_id (1:1)"
+  presentaciones_simulacro_saber_pro ||--o{ solicitudes_desbloqueo_saber_pro : "presentacion_id"
+  users |o--o{ solicitudes_desbloqueo_saber_pro : "atendida_por_id"
+
+  %% N:M users(estudiante) / cursos resuelta por inscripciones.
+  %% 1:1 de respuesta: cada respuesta pertenece a una pregunta; una pregunta tiene 0..1 respuesta.
+  %% Restricción condicional: UNIQUE(presentacion_id) WHERE estado = pendiente.
